@@ -1,59 +1,110 @@
-# 输出目录
-examples/output/
-*/output/
-output/
-
-# 编译的示例二进制文件
-complex_table_demo
-
-# IDE和编辑器文件
-.cursor/
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-debug.go
-
-# 测试文档文件
-*.docx
-*.doc
-!demo_document.docx
-
-.vscode/
-
-unzip_tool.exe
-
-# Go相关
+# Binaries for programs and plugins
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
-*.test
-*.out
-go.work
-go.work.sum
 
-# 依赖和vendor
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+coverage.out
+coverage.html
+
+# Dependency directories
 vendor/
 
-# 临时文件
-*.tmp
-*.temp
-*.log
+# Go workspace file
+go.work
 
-# 系统文件
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
 Thumbs.db
 
-# 构建输出
+# Build directories
 bin/
 dist/
-build/ 
-benchmark/results/golang
-benchmark/results/javascript
-benchmark/results/python
-benchmark/python/venv
-benchmark/javascript/node_modules
-benchmark/javascript/package-lock.json
+build/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Logs
+*.log
+logs/
+
+# Cache
+cache/
+*.cache
+
+# Config files (keep examples)
+config.yaml
+config.json
+!config.example.yaml
+!config.example.json
+
+# Data files
+data/
+*.db
+*.sqlite
+
+# AI models (too large)
+models/
+*.bin
+*.gguf
+
+# Test files
+testdata/**/output/
+*.docx.test
+*.pdf.test
+
+# Benchmark results
+benchmark/results/*.txt
+benchmark/results/*.csv
+
+# Private keys and secrets
+*.key
+*.pem
+*.cert
+secrets/
+
+# Archives
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Profiling
+*.prof
+*.pprof
+
+# Documentation build
+docs/_build/
+docs/.doctrees/
+site/
+
+# Node modules (if any JS tooling)
+node_modules/
+
+# Python (if any Python tooling)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Ignore compiled examples
+examples/**/main
+examples/**/output/
+paragraph_format_demo

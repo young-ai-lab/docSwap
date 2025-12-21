@@ -1,0 +1,59 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# GitHub
+.github
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+
+# 构建产物
+bin/
+dist/
+build/
+*.tar.gz
+*.zip
+
+# 文档
+docs/
+*.md
+!README.md
+
+# 测试
+coverage.out
+*.prof
+
+# 临时文件
+tmp/
+temp/
+*.log
+
+# 示例文件
+examples/
+benchmark/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+

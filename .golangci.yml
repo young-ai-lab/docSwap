@@ -1,213 +1,126 @@
-# golangci-lint 配置文件
-# https://golangci-lint.run/usage/configuration/
-
 run:
-  # 超时时间
-  timeout: 5m
-  
   # 并发数
   concurrency: 4
-  
-  # 测试文件
+  # 超时时间
+  timeout: 5m
+  # 测试文件也检查
   tests: true
-  
-  # 跳过的目录
-  skip-dirs:
-    - vendor
-    - testdata
-    - examples
-    - benchmark
-  
-  # 跳过的文件
-  skip-files:
-    - ".*\\.pb\\.go$"
-    - ".*_test\\.go$"
+  # Go 版本
+  go: "1.22"
 
 # 输出配置
 output:
-  # 格式: colored-line-number|line-number|json|tab|checkstyle|code-climate
-  format: colored-line-number
-  
-  # 打印每个linter发现的问题
-  print-issued-lines: true
-  
-  # 打印问题所在的代码行
+  # 输出格式
+  formats:
+    - format: colored-line-number
+  # 打印检查的 linters
   print-linter-name: true
-  
-  # 使所有问题唯一
-  uniq-by-line: false
+  # 排序结果
+  sort-results: true
 
-# 所有可用的设置
+# linters 配置
+linters:
+  # 启用的 linters
+  enable:
+    - gofmt         # 代码格式化检查
+    - govet         # go vet 静态检查
+    - errcheck      # 错误检查
+    - staticcheck   # 静态分析
+    - unused        # 检查未使用的代码
+    - gosimple      # 简化代码建议
+    - structcheck   # 检查未使用的结构体字段
+    - varcheck      # 检查未使用的全局变量和常量
+    - ineffassign   # 检查无效的赋值
+    - deadcode      # 检查未使用的代码
+    - typecheck     # 类型检查
+    - gosec         # 安全检查
+    - gocyclo       # 圈复杂度检查
+    - dupl          # 重复代码检查
+    - misspell      # 拼写检查
+    - lll           # 行长度检查
+    - goimports     # import 格式化
+    - revive        # 代码风格检查
+    - exportloopref # 检查循环变量引用问题
+    - nilerr        # 检查错误返回
+
+  # 禁用的 linters
+  disable:
+    - exhaustive     # 过于严格
+    - exhaustivestruct # 过于严格
+    - funlen         # 函数长度限制
+    - wsl            # 空行限制
+
 linters-settings:
-  # errcheck
-  errcheck:
-    # 检查类型断言
-    check-type-assertions: true
-    # 检查空白标识符
-    check-blank: false
-  
-  # govet
-  govet:
-    # 检查影子变量
-    check-shadowing: true
-  
-  # gofmt
-  gofmt:
-    # 简化代码
-    simplify: true
-  
-  # goimports
-  goimports:
-    # 本地包前缀
-    local-prefixes: github.com/ZeroHawkeye/docSwap
-  
-  # golint
-  revive:
-    rules:
-      - name: exported
-        severity: warning
-        disabled: false
-      - name: package-comments
-        severity: warning
-        disabled: false
-  
-  # gocyclo - 圈复杂度
+  # 圈复杂度
   gocyclo:
-    # 最小复杂度
     min-complexity: 15
-  
-  # dupl - 重复代码检测
-  dupl:
-    threshold: 100
-  
-  # goconst - 重复字符串检测
-  goconst:
-    min-len: 3
-    min-occurrences: 3
-  
-  # misspell - 拼写检查
-  misspell:
-    locale: US
-  
-  # lll - 行长度
+
+  # 行长度
   lll:
     line-length: 120
     tab-width: 4
-  
-  # unused
-  unused:
-    check-exported: false
-  
-  # unparam - 未使用的参数
-  unparam:
-    check-exported: false
-  
-  # nakedret - 裸返回
-  nakedret:
-    max-func-lines: 30
-  
-  # prealloc - 切片预分配
-  prealloc:
-    simple: true
-    range-loops: true
-    for-loops: false
-  
-  # gocritic
-  gocritic:
-    enabled-tags:
-      - diagnostic
-      - experimental
-      - opinionated
-      - performance
-      - style
-    disabled-checks:
-      - dupImport
-      - ifElseChain
-      - octalLiteral
-      - whyNoLint
-      - wrapperFunc
-  
-  # funlen - 函数长度
-  funlen:
-    lines: 100
-    statements: 50
-  
-  # gocognit - 认知复杂度
-  gocognit:
-    min-complexity: 20
-  
-  # nestif - 嵌套深度
-  nestif:
-    min-complexity: 4
 
-# 启用的 linters
-linters:
-  disable-all: true
-  enable:
-    # 默认启用
-    - errcheck      # 检查未处理的错误
-    - gosimple      # 简化代码
-    - govet         # 检查可疑构造
-    - ineffassign   # 检查未使用的赋值
-    - staticcheck   # 静态分析
-    - typecheck     # 类型检查
-    - unused        # 检查未使用的代码
-    
-    # 额外启用
-    - bodyclose     # 检查HTTP响应体是否关闭
-    - dupl          # 检查重复代码
-    - gocognit      # 检查认知复杂度
-    - goconst       # 检查可以使用常量的字符串
-    - gocritic      # 最全面的Go linter
-    - gocyclo       # 检查圈复杂度
-    - gofmt         # 检查代码格式
-    - goimports     # 检查import顺序
-    - revive        # 替代golint
-    - gosec         # 安全检查
-    - misspell      # 拼写检查
-    - nakedret      # 检查裸返回
-    - prealloc      # 检查切片预分配
-    - unconvert     # 检查不必要的类型转换
-    - unparam       # 检查未使用的参数
-    - whitespace    # 检查空白
-    - funlen        # 检查函数长度
-    - nestif        # 检查嵌套if
-    - gochecknoinits # 检查init函数
-    - exportloopref  # 检查循环变量引用
+  # 重复代码
+  dupl:
+    threshold: 100
 
-# Issues 配置
+  # 拼写检查
+  misspell:
+    locale: US
+
+  # import 格式化
+  goimports:
+    local-prefixes: github.com/zhangyang/docSwap
+
+  # revive 配置
+  revive:
+    confidence: 0.8
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: dot-imports
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: exported
+      - name: if-return
+      - name: increment-decrement
+      - name: var-naming
+      - name: package-comments
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: unexported-return
+      - name: indent-error-flow
+      - name: errorf
+      - name: empty-block
+      - name: superfluous-else
+      - name: unused-parameter
+      - name: unreachable-code
+      - name: redefines-builtin-id
+
+# 问题配置
 issues:
+  # 显示所有问题
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
   # 排除规则
   exclude-rules:
-    # 排除测试文件的某些检查
+    # 测试文件中的错误可以宽松一些
     - path: _test\.go
       linters:
         - gocyclo
         - errcheck
         - dupl
         - gosec
-        - funlen
-    
-    # 排除示例的某些检查
-    - path: examples/
-      linters:
-        - errcheck
-        - gosec
-    
-    # 排除长行（注释、URL等）
-    - linters:
-        - lll
-      source: "^//go:generate "
-  
-  # 最大问题数（0 = 无限制）
-  max-issues-per-linter: 0
-  
-  # 每个文件最大问题数（0 = 无限制）
-  max-same-issues: 0
-  
-  # 显示所有问题
-  new: false
-  
-  # 修复问题
-  fix: false
+        - govet
 
+    # main 函数中忽略某些检查
+    - path: cmd/
+      linters:
+        - gosec
+
+  # 排除默认的排除列表
+  exclude-use-default: false

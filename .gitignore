@@ -4,14 +4,17 @@
 *.dll
 *.so
 *.dylib
+*.test
+*.out
 
 # Test binary, built with `go test -c`
 *.test
 
 # Output of the go coverage tool
-*.out
-coverage.out
+*.coverprofile
+*.html
 coverage.html
+coverage.out
 
 # Dependency directories
 vendor/
@@ -19,92 +22,39 @@ vendor/
 # Go workspace file
 go.work
 
-# IDEs
-.vscode/
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# IDE - JetBrains
 .idea/
-*.swp
-*.swo
+*.iml
+*.iws
+*.ipr
+
+# macOS
+.DS_Store
+
+# Linux
 *~
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Build directories
-bin/
-dist/
-build/
-
 # Temporary files
-tmp/
-temp/
 *.tmp
-
-# Logs
+*.temp
 *.log
-logs/
 
-# Cache
-cache/
-*.cache
+# Build artifacts
+/bin/
+/dist/
+/build/
 
-# Config files (keep examples)
-config.yaml
-config.json
-!config.example.yaml
-!config.example.json
+# Test fixtures output
+test/fixtures/output/
 
-# Data files
-data/
-*.db
-*.sqlite
-
-# AI models (too large)
-models/
-*.bin
-*.gguf
-
-# Test files
-testdata/**/output/
-*.docx.test
-*.pdf.test
-
-# Benchmark results
-benchmark/results/*.txt
-benchmark/results/*.csv
-
-# Private keys and secrets
-*.key
-*.pem
-*.cert
-secrets/
-
-# Archives
-*.tar.gz
-*.zip
-*.rar
-*.7z
-
-# Profiling
+# Profiling files
 *.prof
-*.pprof
-
-# Documentation build
-docs/_build/
-docs/.doctrees/
-site/
-
-# Node modules (if any JS tooling)
-node_modules/
-
-# Python (if any Python tooling)
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-
-# Ignore compiled examples
-examples/**/main
-examples/**/output/
-paragraph_format_demo
+cpu.prof
+mem.prof

@@ -1,458 +1,293 @@
-<div align="center">
-  
 # docSwap
 
-**Go 生态的智能文档转换标准库**
+> Go 生态最优秀的文档处理标准库
 
 [![Go Version](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat&logo=go)](https://golang.org)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg)](https://github.com/ZeroHawkeye/docSwap/wiki)
-[![Status](https://img.shields.io/badge/Status-In%20Development-yellow.svg)]()
+[![Build Status](https://github.com/zhangyang/docSwap/actions/workflows/test.yml/badge.svg)](https://github.com/zhangyang/docSwap/actions/workflows/test.yml)
 
-[English](#english) | [中文](#中文)
+**docSwap** 是一个功能强大的 Go 语言文档处理库，提供高质量的文档创建、转换和渲染能力。采用 Clean Architecture 设计，完全遵循 Go 语言最佳实践。
 
-</div>
+## ✨ 特性
 
----
+### 核心功能
+- ✅ **Word 文档** - 完整的 DOCX 创建、读取和修改
+- ✅ **Markdown 支持** - 双向转换，保留格式
+- ✅ **HTML 支持** - 标准的 HTML5 导入导出
+- ✅ **表格处理** - 创建表格、合并单元格、样式设置
+- ✅ **模板系统** - 变量替换，支持条件验证
+- ✅ **文本样式** - 字体、颜色、对齐等丰富样式
+- ✅ **CLI 工具** - 命令行界面，开箱即用
 
-## 中文
+### 设计亮点
+- 🏗️ **Clean Architecture** - 清晰的分层设计
+- 🎯 **接口导向** - 面向接口编程，易于测试和扩展
+- 🧵 **并发安全** - 使用 sync.RWMutex 保护共享状态
+- 📦 **零依赖** - 最小化外部依赖，易于集成
+- 🚀 **高性能** - 流式处理，内存高效
 
-### 📋 项目简介
+## 🚀 快速开始
 
-**docSwap** 是一个强大的 Go 语言文档处理标准库，提供：
-
-- 🔄 **高质量文档转换** - Word、PDF、Markdown、HTML 互转
-- 🎨 **长图渲染** - 将文档渲染为精美的长图
-- 🤖 **AI 智能增强** - 内置多个 AI Agent，可选启用
-- 🔒 **隐私优先** - 支持本地 AI 模型，数据不出境
-- 🔌 **高度可扩展** - 完善的插件系统和扩展点
-- ⚡ **高性能** - 纯 Go 实现，流式处理，并发优化
-
-### ✨ 核心特性
-
-#### 文档转换
-
-```
-支持的转换路径：
-
-Word (DOCX)  ←→  Markdown  ←→  HTML
-     ↓                          ↓
-    PDF      ←───────────←────  PDF
-     ↓
-  长图 (PNG/JPEG/WebP)
-```
-
-**转换质量：**
-- 文本保真度 > 99%
-- 样式保真度 > 90%
-- 表格保真度 > 95%
-
-#### AI 增强能力
-
-内置 7 个智能 Agent（可选启用）：
-
-| Agent | 功能 | 本地支持 |
-|-------|------|---------|
-| 🔍 **结构分析** | 自动识别文档结构 | ✅ |
-| 🌐 **智能翻译** | 多语言翻译，保持格式 | ✅ |
-| 👁️ **OCR识别** | 图像文字识别 | ⚡ |
-| 📝 **内容摘要** | 自动生成摘要 | ✅ |
-| 🎨 **文档美化** | 智能排版优化 | ✅ |
-| 💬 **智能问答** | 文档内容问答 | ✅ |
-| 📂 **自动分类** | 文档分类与标签 | ✅ |
-
-**隐私保护：**
-- ✅ 优先使用本地模型（Ollama/LLaMA.cpp）
-- ✅ 敏感文档强制本地处理
-- ✅ 完全离线可用
-
-### 🚀 快速开始
-
-#### 安装
+### 安装
 
 ```bash
-go get github.com/ZeroHawkeye/docSwap
+go get github.com/zhangyang/docSwap
 ```
 
-#### 基础使用
+### 基础使用
 
 ```go
 package main
 
 import (
+    "fmt"
     "log"
-    "github.com/ZeroHawkeye/docSwap/pkg/client"
+
+    "github.com/zhangyang/docSwap/api"
+    "github.com/zhangyang/docSwap/domain"
 )
 
 func main() {
-    // 创建客户端
-    c := client.NewClient()
-    
-    // 1. 文档转换
-    err := c.Convert("input.docx", "output.pdf")
+    // 创建文档
+    doc, err := api.NewDocumentBuilder().
+        WithTitle("我的文档").
+        WithAuthor("作者名").
+        Build()
     if err != nil {
         log.Fatal(err)
     }
-    
-    // 2. 生成长图
-    err = c.RenderToImage("input.docx", "output.png")
+
+    // 添加标题
+    titlePara, _ := doc.AddParagraph()
+    titleRun, _ := titlePara.AddRun()
+    titleRun.SetText("欢迎使用 docSwap")
+    titleRun.SetBold(true)
+    titleRun.SetFontSize(32)
+
+    // 添加段落
+    para, _ := doc.AddParagraph()
+    run, _ := para.AddRun()
+    run.SetText("这是一个功能强大的文档处理库")
+
+    // 保存为 Word
+    err = doc.Save("output.docx")
     if err != nil {
         log.Fatal(err)
     }
-    
-    // 3. 使用流式API
-    err = c.Builder().
-        From("input.docx").
-        To("output.md").
-        WithQuality(client.QualityHigh).
-        Convert()
+
+    fmt.Println("文档创建成功！")
 }
 ```
 
-#### AI 增强使用
+## 📖 详细文档
+
+### 创建 Word 文档
 
 ```go
-// 1. 启用本地AI（需要先安装 Ollama）
-c := client.NewClient(
-    client.WithAI(true),
-)
+// 创建文档
+doc, _ := api.NewDocumentBuilder().Build()
 
-// 2. 智能翻译
-err := c.Builder().
-    From("chinese.docx").
-    To("english.docx").
-    WithAgent("translator", map[string]any{
-        "source": "zh",
-        "target": "en",
-    }).
-    Convert()
+// 添加段落
+para, _ := doc.AddParagraph()
+run, _ := para.AddRun()
+run.SetText("Hello, World!")
+run.SetBold(true)
+run.SetColor(0xFF0000) // 红色
 
-// 3. 结构化转换（PDF → Word）
-err := c.Builder().
-    From("scanned.pdf").
-    To("output.docx").
-    WithAgent("structure_analyzer", nil).
-    WithAgent("ocr", nil).
-    Convert()
+// 添加表格
+table, _ := doc.AddTable(3, 3) // 3行3列
+table.SetStyle(domain.TableStyleGrid)
+
+// 设置单元格内容
+cell := table.Row(0).Cell(0)
+cellPara, _ := cell.AddParagraph()
+cellRun, _ := cellPara.AddRun()
+cellRun.SetText("标题")
+
+doc.Save("table.docx")
 ```
 
-### 📦 核心模块
+### 单元格合并
+
+```go
+table, _ := doc.AddTable(2, 3)
+
+// 水平合并
+row := table.Row(0)
+cell1 := row.Cell(0)
+cell2 := row.Cell(1)
+cell1.MergeWith(cell2)
+
+para, _ := cell1.AddParagraph()
+run, _ := para.AddRun()
+run.SetText("合并的单元格")
+```
+
+### 模板变量替换
+
+```go
+// 创建带变量的模板
+doc, _ := api.NewDocumentBuilder().Build()
+para, _ := doc.AddParagraph()
+run, _ := para.AddRun()
+run.SetText("姓名: {{name}}, 日期: {{date}}")
+
+// 替换变量
+vars := map[string]string{
+    "name": "张三",
+    "date": "2024-12-30",
+}
+doc.ReplaceVars(vars)
+
+doc.Save("contract.docx")
+```
+
+### 格式转换
+
+```go
+// Word → HTML
+doc, _ := api.NewDocumentBuilder().Build()
+// ... 添加内容 ...
+
+html, _ := doc.ToHTML()
+fmt.Println(html)
+
+// Word → Markdown
+doc.Save("output.md")
+```
+
+### 使用 CLI 工具
+
+```bash
+# 构建 CLI
+go build -o docswap github.com/zhangyang/docSwap/cmd/docswap
+
+# 查看文档信息
+./docswap info document.docx
+
+# 查看版本
+./docswap version
+```
+
+## 🎯 示例代码
+
+项目包含丰富的示例代码：
+
+| 示例 | 说明 | 路径 |
+|------|------|------|
+| 基础示例 | 文档创建、段落、样式 | `examples/01_basic/` |
+| 样式示例 | 字体、颜色、对齐 | `examples/02_styles/` |
+| 表格示例 | 表格创建、样式 | `examples/03_tables/` |
+| 图片示例 | 图片插入、调整 | `examples/04_images/` |
+| 页码示例 | 页眉页脚、页码 | `examples/09_page_numbers/` |
+| 合并示例 | 单元格合并 | `examples/10_cell_merge/` |
+| 模板示例 | 变量替换 | `examples/11_template_variables/` |
+| HTML 示例 | HTML 转换 | `examples/12_html_conversion/` |
+| 综合示例 | 所有功能展示 | `examples/14_comprehensive/` |
+
+运行示例：
+```bash
+cd examples/01_basic
+go run creation_demo.go
+```
+
+## 🏗️ 架构设计
+
+docSwap 采用 [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) 设计：
 
 ```
 docSwap/
-├── pkg/
-│   ├── converter/      # 转换引擎
-│   ├── renderer/       # 渲染引擎（长图）
-│   ├── agent/          # AI Agent
-│   ├── document/       # 文档模型
-│   ├── markdown/       # Markdown 处理
-│   ├── pdf/            # PDF 处理
-│   └── html/           # HTML 处理
-│
-├── extensions/         # 扩展应用
-│   ├── cli/            # 命令行工具
-│   └── server/         # HTTP 服务
-│
-└── examples/           # 示例代码
+├── domain/          # 接口层（对外 API）
+│   ├── document.go
+│   ├── paragraph.go
+│   ├── table.go
+│   └── ...
+├── internal/        # 实现层（隐藏细节）
+│   ├── core/        # 核心领域模型
+│   ├── writer/      # Word 写入
+│   ├── reader/      # Word 读取
+│   └── parser/      # 文档解析
+└── api/             # 对外公开 API
+    └── builder.go   # Builder 模式
 ```
 
-### 🎯 使用场景
+### 分层说明
 
-#### 1. 文档转换工具
+- **domain** - 定义所有接口，对外公开 API
+- **internal/core** - 实现领域模型和业务逻辑
+- **internal/writer** - Word 文档写入
+- **internal/reader** - Word 文档读取
+- **internal/parser** - 文档解析
+- **internal/renderer** - 格式渲染（Markdown、HTML）
+- **api** - 对外公开的高级 API
 
-```go
-// 批量转换
-files := []string{"doc1.docx", "doc2.docx", "doc3.docx"}
-for _, file := range files {
-    output := strings.Replace(file, ".docx", ".pdf", 1)
-    client.Convert(file, output)
-}
-```
+## 📊 项目进度
 
-#### 2. 文档预览服务
+### ✅ 已完成功能
 
-```go
-// 生成预览图
-func generatePreview(docPath string) (string, error) {
-    previewPath := docPath + ".png"
-    err := client.RenderToImage(docPath, previewPath,
-        renderer.WithWidth(800),
-        renderer.WithQuality(renderer.QualityStandard),
-    )
-    return previewPath, err
-}
-```
+#### Phase 1: MVP
+- ✅ 核心接口定义
+- ✅ Word 文档读写
+- ✅ Markdown 支持
+- ✅ Builder API
 
-#### 3. 文档智能处理
+#### Phase 2: 核心功能
+- ✅ 完整的 Word 支持（95%+）
+- ✅ HTML 导入导出
+- ✅ 表格高级功能（合并单元格）
+- ✅ 模板变量替换
+- ✅ 页眉页脚
+- ✅ 页码和分页符
 
-```go
-// 自动翻译文档
-func translateDocument(input, sourceLang, targetLang string) error {
-    return client.Builder().
-        From(input).
-        To("translated_" + input).
-        WithAgent("translator", map[string]any{
-            "source": sourceLang,
-            "target": targetLang,
-        }).
-        Convert()
-}
-```
+#### Phase 3: 工具和生态
+- ✅ CLI 工具框架
+- ✅ 完整示例代码
+- ✅ 文档和指南
 
-#### 4. 知识库构建
+### 🚧 开发中
 
-```go
-// 文档问答系统
-qa := agent.NewQAAgent()
-qa.IndexDocument(doc)
+- PDF 基础支持
+- 性能优化和测试
+- 更多格式支持
 
-answer, _ := qa.AskQuestion("这份合同的有效期是多久？")
-fmt.Println(answer.Text)
-```
-
-### 🔧 本地 AI 设置
-
-#### 推荐方案：Ollama
+## 🧪 测试
 
 ```bash
-# 1. 安装 Ollama (https://ollama.ai)
-curl -fsSL https://ollama.ai/install.sh | sh
+# 运行所有测试
+go test ./...
 
-# 2. 拉取推荐模型
-ollama pull qwen2.5:7b
+# 运行测试并显示覆盖率
+go test -cover ./...
 
-# 3. 启动服务
-ollama serve
-
-# 4. docSwap 会自动检测并使用
+# 运行指定包的测试
+go test ./internal/core/...
 ```
 
-**推荐模型：**
-- `qwen2.5:7b` - 通用能力强（4GB显存）
-- `deepseek-coder:6.7b` - 代码/结构分析（6GB显存）
-- `yi:6b` - 中文优秀（4GB显存）
+## 🤝 贡献
 
-### 📊 性能对比
+欢迎贡献代码！请查看 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详情。
 
-| 操作 | docSwap | Pandoc | LibreOffice |
-|------|---------|--------|-------------|
-| Word → Markdown (10页) | **50ms** | 200ms | 1500ms |
-| Word → PDF (10页) | **300ms** | 800ms | 2000ms |
-| 长图渲染 (10页) | **1.5s** | N/A | N/A |
-| 内存占用 | **50MB** | 100MB | 500MB+ |
+### 开发流程
 
-### 🗺️ 路线图
+1. Fork 本仓库
+2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
+3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
+4. 推送到分支 (`git push origin feature/AmazingFeature`)
+5. 创建 Pull Request
 
-- [x] **Phase 0** (当前): 架构设计
-- [ ] **Phase 1** (3个月): 核心 SDK
-  - [ ] 转换引擎
-  - [ ] 长图渲染
-  - [ ] 基础格式支持
-- [ ] **Phase 2** (3个月): AI 增强
-  - [ ] 本地模型集成
-  - [ ] 内置 Agent
-  - [ ] 隐私保护
-- [ ] **Phase 3** (6个月): 生态建设
-  - [ ] 插件系统
-  - [ ] 社区运营
-  - [ ] 企业功能
+## 📄 许可证
 
-详见 [ROADMAP.md](ROADMAP.md)
+本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件
 
-### 🤝 贡献
+## 🙏 致谢
 
-我们欢迎所有形式的贡献！
+感谢所有为本项目做出贡献的开发者！
 
-- 🐛 [报告 Bug](https://github.com/ZeroHawkeye/docSwap/issues/new?template=bug_report.md)
-- 💡 [提出想法](https://github.com/ZeroHawkeye/docSwap/issues/new?template=feature_request.md)
-- 📖 [改进文档](https://github.com/ZeroHawkeye/docSwap/blob/main/CONTRIBUTING.md)
-- 💻 [提交代码](https://github.com/ZeroHawkeye/docSwap/blob/main/CONTRIBUTING.md)
+## 📞 联系方式
 
-查看 [贡献指南](CONTRIBUTING.md) 了解更多。
-
-### 📚 文档
-
-- [架构设计](ARCHITECTURE.md) - 完整的架构文档
-- [开发路线图](ROADMAP.md) - 详细的开发计划
-- [API 文档](API.md) - API 接口说明
-- [用户指南](docs/user-guide/) - 使用教程
-- [开发者指南](docs/developer-guide/) - 开发文档
-
-### 📄 许可证
-
-本项目采用 [MIT 许可证](LICENSE)。
-
-### 🌟 Star History
-
-如果这个项目对你有帮助，请给我们一个 Star ⭐️
-
-[![Star History Chart](https://api.star-history.com/svg?repos=ZeroHawkeye/docSwap&type=Date)](https://star-history.com/#ZeroHawkeye/docSwap&Date)
-
-### 💬 社区
-
-- [GitHub Discussions](https://github.com/ZeroHawkeye/docSwap/discussions) - 讨论与问答
-- [Discord](#) - 实时交流（待开通）
-- [Twitter](#) - 项目动态（待开通）
+- GitHub Issues: [提交问题](https://github.com/zhangyang/docSwap/issues)
+- Email: 技术支持（待定）
 
 ---
 
-## English
-
-### 📋 Introduction
-
-**docSwap** is a powerful Go document processing library that provides:
-
-- 🔄 **High-Quality Document Conversion** - Word, PDF, Markdown, HTML
-- 🎨 **Long Image Rendering** - Render documents as beautiful long images
-- 🤖 **AI Enhancement** - Built-in AI Agents, optional
-- 🔒 **Privacy First** - Local AI model support, data stays local
-- 🔌 **Highly Extensible** - Complete plugin system
-- ⚡ **High Performance** - Pure Go, streaming, concurrent
-
-### ✨ Key Features
-
-#### Document Conversion
-
-```
-Supported Conversion Paths:
-
-Word (DOCX)  ←→  Markdown  ←→  HTML
-     ↓                          ↓
-    PDF      ←───────────←────  PDF
-     ↓
-  Long Image (PNG/JPEG/WebP)
-```
-
-**Conversion Quality:**
-- Text fidelity > 99%
-- Style fidelity > 90%
-- Table fidelity > 95%
-
-#### AI Capabilities
-
-7 Built-in Agents (optional):
-
-| Agent | Function | Local Support |
-|-------|----------|---------------|
-| 🔍 **Structure Analysis** | Auto structure recognition | ✅ |
-| 🌐 **Translation** | Multi-language translation | ✅ |
-| 👁️ **OCR** | Image text recognition | ⚡ |
-| 📝 **Summarization** | Auto summarization | ✅ |
-| 🎨 **Beautifier** | Smart layout optimization | ✅ |
-| 💬 **Q&A** | Document Q&A | ✅ |
-| 📂 **Classification** | Auto classification | ✅ |
-
-**Privacy Protection:**
-- ✅ Local model priority (Ollama/LLaMA.cpp)
-- ✅ Sensitive documents force local processing
-- ✅ Fully offline capable
-
-### 🚀 Quick Start
-
-#### Installation
-
-```bash
-go get github.com/ZeroHawkeye/docSwap
-```
-
-#### Basic Usage
-
-```go
-package main
-
-import (
-    "log"
-    "github.com/ZeroHawkeye/docSwap/pkg/client"
-)
-
-func main() {
-    // Create client
-    c := client.NewClient()
-    
-    // 1. Document conversion
-    err := c.Convert("input.docx", "output.pdf")
-    if err != nil {
-        log.Fatal(err)
-    }
-    
-    // 2. Generate long image
-    err = c.RenderToImage("input.docx", "output.png")
-    if err != nil {
-        log.Fatal(err)
-    }
-    
-    // 3. Fluent API
-    err = c.Builder().
-        From("input.docx").
-        To("output.md").
-        WithQuality(client.QualityHigh).
-        Convert()
-}
-```
-
-#### AI Enhancement
-
-```go
-// 1. Enable local AI (requires Ollama)
-c := client.NewClient(
-    client.WithAI(true),
-)
-
-// 2. Smart translation
-err := c.Builder().
-    From("chinese.docx").
-    To("english.docx").
-    WithAgent("translator", map[string]any{
-        "source": "zh",
-        "target": "en",
-    }).
-    Convert()
-
-// 3. Structured conversion (PDF → Word)
-err := c.Builder().
-    From("scanned.pdf").
-    To("output.docx").
-    WithAgent("structure_analyzer", nil).
-    WithAgent("ocr", nil).
-    Convert()
-```
-
-### 🗺️ Roadmap
-
-- [x] **Phase 0** (Current): Architecture design
-- [ ] **Phase 1** (3 months): Core SDK
-- [ ] **Phase 2** (3 months): AI enhancement
-- [ ] **Phase 3** (6 months): Ecosystem
-
-See [ROADMAP.md](ROADMAP.md) for details.
-
-### 🤝 Contributing
-
-We welcome all contributions!
-
-- 🐛 [Report Bugs](https://github.com/ZeroHawkeye/docSwap/issues/new?template=bug_report.md)
-- 💡 [Feature Requests](https://github.com/ZeroHawkeye/docSwap/issues/new?template=feature_request.md)
-- 📖 [Improve Docs](https://github.com/ZeroHawkeye/docSwap/blob/main/CONTRIBUTING.md)
-- 💻 [Submit Code](https://github.com/ZeroHawkeye/docSwap/blob/main/CONTRIBUTING.md)
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
-
-### 📚 Documentation
-
-- [Architecture](ARCHITECTURE.md) - Complete architecture
-- [Roadmap](ROADMAP.md) - Development plan
-- [API Docs](API.md) - API reference
-- [User Guide](docs/user-guide/) - Tutorials
-- [Developer Guide](docs/developer-guide/) - Development docs
-
-### 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
-
-### 🌟 Star History
-
-If this project helps you, please give us a Star ⭐️
-
----
-
-**Made with ❤️ by the docSwap Team**
+**让文档处理变得简单优雅！** 🚀

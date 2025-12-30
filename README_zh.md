@@ -14,7 +14,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ZeroHawkeye/wordZero)
 
 </div>
-
+ANALYSIS_REPORT.md
 [English](README.md) | **中文**
 
 ## 项目介绍
